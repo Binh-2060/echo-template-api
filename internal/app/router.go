@@ -1,6 +1,8 @@
 package app
 
 import (
+	"net/http"
+
 	"github.com/labstack/echo/v5"
 
 	"github.com/Binh-2060/echo-template-api/internal/example"
@@ -10,7 +12,7 @@ import (
 // registerRoutes is the one place that lists every feature in the API.
 func registerRoutes(e *echo.Echo) {
 	e.GET("/health", func(c *echo.Context) error {
-		return httpx.Success(c, 200, "ok")
+		return httpx.Success(c, http.StatusOK, "ok")
 	})
 
 	v1 := e.Group("/api/v1")
