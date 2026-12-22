@@ -1,0 +1,66 @@
+package app
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/labstack/echo/v5"
+
+	"github.com/Binh-2060/echo-template-api/internal/platform/httpx"
+)
+
+// TestResponseFormat checks that every kind of response has the same shape.
+func TestResponseFormat(t *testing.T) {
+	e := New()
+	e.GET("/fail", func(c *echo.Context) error { return errors.New("secret detail") })
+	e.GET("/panic", func(c *echo.Context) error { panic("secret detail") })
+
+	tests := []struct {
+		name, method, path, body     string
+		wantStatus                   int
+		wantCode, wantDesc, wantData string
+	}{
+		{"success", "POST", "/api/v1/examples/new", `{"title":"First"}`, 201, "00", "Success", `{"id":1,"title":"First"}`},
+		{"validation error", "POST", "/api/v1/examples/new", `{}`, 400, "01", "Field 'title' | Needs to pass 'required' validation", `{}`},
+		{"blank title", "POST", "/api/v1/examples/new", `{"title":"   "}`, 400, "01", "Field 'title' | Needs to pass 'notblank' validation", `{}`},
+		{"bad JSON", "POST", "/api/v1/examples/new", `{`, 400, "01", "bad request can not binding", `{}`},
+		{"unknown route", "GET", "/nope", "", 404, "04", "Not Found", `{}`},
+		{"wrong method", "DELETE", "/api/v1/examples/new", "", 405, "01", "Method Not Allowed", `{}`},
+		{"unknown error", "GET", "/fail", "", 500, "99", "Internal Server Error", `{}`},
+		{"panic", "GET", "/panic", "", 500, "99", "Internal Server Error", `{}`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+			e.ServeHTTP(rec, req)
+
+			var data json.RawMessage
+			res := httpx.Response{RespData: &data}
+			if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
+				t.Fatalf("body %q: %v", rec.Body, err)
+			}
+			if rec.Code != tt.wantStatus || res.RespCode != tt.wantCode ||
+				res.RespDesc != tt.wantDesc || string(data) != tt.wantData {
+				t.Errorf("got %d %s", rec.Code, rec.Body)
+			}
+			if res.RespID == "" || res.RespID != rec.Header().Get(echo.HeaderXRequestID) {
+				t.Errorf("respId = %q, want the X-Request-Id header", res.RespID)
+			}
+		})
+	}
+
+	t.Run("HEAD error has no body", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, httptest.NewRequest(http.MethodHead, "/nope", nil))
+		if rec.Code != 404 || rec.Body.Len() != 0 {
+			t.Errorf("got %d %q", rec.Code, rec.Body)
+		}
+	})
+}
