@@ -10,17 +10,33 @@ import (
 	"github.com/labstack/echo/v5"
 
 	"github.com/Binh-2060/echo-template-api/internal/app"
+	"github.com/Binh-2060/echo-template-api/internal/platform/config"
+	"github.com/Binh-2060/echo-template-api/internal/platform/database"
 )
 
 func main() {
 	e := app.New()
 
+	cfg, err := config.Load()
+	if err != nil {
+		e.Logger.Error("failed to load config", "error", err)
+		os.Exit(1)
+	}
+
 	// Ctrl+C or SIGTERM cancels ctx, which makes Echo shut down gracefully.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	// Fail fast: do not serve requests without a database.
+	pool, err := database.Connect(ctx, cfg.Database)
+	if err != nil {
+		e.Logger.Error("failed to connect to database", "error", err)
+		os.Exit(1)
+	}
+	defer pool.Close()
+
 	sc := echo.StartConfig{
-		Address:         ":8080",
+		Address:         ":" + cfg.Port,
 		GracefulTimeout: 5 * time.Second,
 	}
 	if err := sc.Start(ctx, e); err != nil {
