@@ -11,7 +11,7 @@ import (
 func setEnv(t *testing.T, env map[string]string) {
 	t.Helper()
 	for _, key := range []string{
-		"DATABASE_URL", "DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME", "DB_SSLMODE", "DB_SCHEMA",
+		"DATABASE_URL", "DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME", "DB_SSLMODE",
 		"DB_MAX_CONNS", "DB_MIN_CONNS", "DB_MAX_CONN_LIFETIME", "DB_MAX_CONN_IDLE_TIME",
 	} {
 		t.Setenv(key, env[key])
@@ -22,15 +22,12 @@ func TestDatabaseFromParts(t *testing.T) {
 	const password = `p@ss:w/rd?#$% 1`
 	setEnv(t, map[string]string{
 		"DB_HOST": "localhost", "DB_PORT": "9000", "DB_USER": "me",
-		"DB_PASSWORD": password, "DB_NAME": "shop", "DB_SSLMODE": "disable", "DB_SCHEMA": "sales",
+		"DB_PASSWORD": password, "DB_NAME": "shop", "DB_SSLMODE": "disable",
 	})
 
 	db, err := loadDatabase()
 	if err != nil {
 		t.Fatal(err)
-	}
-	if db.Schema != "sales" {
-		t.Errorf("Schema = %q, want sales", db.Schema)
 	}
 	// Parse with pgx to check that the special characters survive.
 	pc, err := pgxpool.ParseConfig(db.URL)

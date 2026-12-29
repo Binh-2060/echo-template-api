@@ -9,10 +9,9 @@ import (
 	"time"
 )
 
-// Database holds the connection URL, the schema and the pool settings.
+// Database holds the connection URL and the pool settings.
 type Database struct {
 	URL             string // contains the password: do not log it
-	Schema          string // empty keeps the search_path of the URL or the server
 	MaxConns        int32
 	MinConns        int32
 	MaxConnLifetime time.Duration
@@ -26,7 +25,6 @@ func loadDatabase() (Database, error) {
 	if db.URL, err = databaseURL(); err != nil {
 		return Database{}, err
 	}
-	db.Schema = os.Getenv("DB_SCHEMA")
 	if db.MaxConns, err = envInt32("DB_MAX_CONNS", "10"); err != nil {
 		return Database{}, err
 	}
