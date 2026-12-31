@@ -2,15 +2,17 @@ package example
 
 // CreateRequest is the JSON body for POST /examples/new.
 type CreateRequest struct {
-	Title string `json:"title" validate:"required,notblank"`
+	Name string `json:"name" validate:"required,notblank"`
+	Tel  string `json:"tel" validate:"required"`
 }
 
 // Response is the example JSON returned to clients.
 type Response struct {
-	ID    int64  `json:"id"`
-	Title string `json:"title"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Tel  string `json:"tel"`
 }
 
 func toResponse(ex Example) Response {
-	return Response{ID: ex.ID, Title: ex.Title}
+	return Response{ID: ex.ID, Name: ex.Name, Tel: ex.Tel}
 }

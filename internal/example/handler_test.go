@@ -24,9 +24,10 @@ func TestExampleRoutes(t *testing.T) {
 		wantCode                 int
 		wantBody                 string
 	}{
-		{"create", "POST", "/api/v1/examples/new", `{"title":"First"}`, http.StatusCreated, `"respData":{"id":1,"title":"First"}`},
-		{"missing title", "POST", "/api/v1/examples/new", `{}`, http.StatusBadRequest, `"respDesc":"Field 'title' | Needs to pass 'required' validation"`},
-		{"blank title", "POST", "/api/v1/examples/new", `{"title":"   "}`, http.StatusBadRequest, `"respDesc":"Field 'title' | Needs to pass 'notblank' validation"`},
+		{"create", "POST", "/api/v1/examples/new", `{"name":"First","tel":"02012345678"}`, http.StatusCreated, `"respData":{"id":"1","name":"First","tel":"02012345678"}`},
+		{"missing name", "POST", "/api/v1/examples/new", `{"tel":"02012345678"}`, http.StatusBadRequest, `"respDesc":"Field 'name' | Needs to pass 'required' validation"`},
+		{"missing tel", "POST", "/api/v1/examples/new", `{"name":"First"}`, http.StatusBadRequest, `"respDesc":"Field 'tel' | Needs to pass 'required' validation"`},
+		{"blank name", "POST", "/api/v1/examples/new", `{"name":"   ","tel":"02012345678"}`, http.StatusBadRequest, `"respDesc":"Field 'name' | Needs to pass 'notblank' validation"`},
 	}
 
 	for _, s := range steps {

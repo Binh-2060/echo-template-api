@@ -24,9 +24,9 @@ func TestResponseFormat(t *testing.T) {
 		wantStatus                   int
 		wantCode, wantDesc, wantData string
 	}{
-		{"success", "POST", "/api/v1/examples/new", `{"title":"First"}`, 201, "00", "Success", `{"id":1,"title":"First"}`},
-		{"validation error", "POST", "/api/v1/examples/new", `{}`, 400, "01", "Field 'title' | Needs to pass 'required' validation", `{}`},
-		{"blank title", "POST", "/api/v1/examples/new", `{"title":"   "}`, 400, "01", "Field 'title' | Needs to pass 'notblank' validation", `{}`},
+		{"success", "POST", "/api/v1/examples/new", `{"name":"First","tel":"02012345678"}`, 201, "00", "Success", `{"id":"1","name":"First","tel":"02012345678"}`},
+		{"validation error", "POST", "/api/v1/examples/new", `{"tel":"02012345678"}`, 400, "01", "Field 'name' | Needs to pass 'required' validation", `{}`},
+		{"blank name", "POST", "/api/v1/examples/new", `{"name":"   ","tel":"02012345678"}`, 400, "01", "Field 'name' | Needs to pass 'notblank' validation", `{}`},
 		{"bad JSON", "POST", "/api/v1/examples/new", `{`, 400, "01", "bad request can not binding", `{}`},
 		{"unknown route", "GET", "/nope", "", 404, "04", "Not Found", `{}`},
 		{"wrong method", "DELETE", "/api/v1/examples/new", "", 405, "01", "Method Not Allowed", `{}`},

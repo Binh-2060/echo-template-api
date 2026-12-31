@@ -25,7 +25,10 @@ func (h *Handler) Create(c *echo.Context) error {
 		return httpx.NewError(http.StatusBadRequest, httpx.CodeInvalidRequest, err.Error())
 	}
 
-	ex, err := h.service.Create(c.Request().Context(), req.Title)
+	ex, err := h.service.Create(c.Request().Context(), CreateInput{
+		Name: req.Name,
+		Tel:  req.Tel,
+	})
 	if err != nil {
 		return httpx.NewError(http.StatusInternalServerError, httpx.CodeInternal, err.Error())
 	}

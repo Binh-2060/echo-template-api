@@ -3,6 +3,7 @@ package example
 
 // Example is the domain model. It knows nothing about HTTP or the database.
 type Example struct {
-	ID    int64
-	Title string
+	ID   string
+	Name string
+	Tel  string
 }
