@@ -35,3 +35,6 @@ devtools/db_data
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Build output
+tmp/**
