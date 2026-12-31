@@ -6,6 +6,11 @@ type CreateRequest struct {
 	Tel  string `json:"tel" validate:"required"`
 }
 
+// toInput converts the HTTP body to the service input.
+func (r CreateRequest) toInput() CreateInput {
+	return CreateInput{Name: r.Name, Tel: r.Tel}
+}
+
 // Response is the example JSON returned to clients.
 type Response struct {
 	ID   string `json:"id"`

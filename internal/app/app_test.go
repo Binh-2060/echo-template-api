@@ -10,12 +10,14 @@ import (
 
 	"github.com/labstack/echo/v5"
 
+	"github.com/Binh-2060/echo-template-api/internal/platform/database"
 	"github.com/Binh-2060/echo-template-api/internal/platform/httpx"
 )
 
 // TestResponseFormat checks that every kind of response has the same shape.
 func TestResponseFormat(t *testing.T) {
-	e := New()
+	e := New(database.NewDB(nil)) // no request here reaches the database
+	e.GET("/ok", func(c *echo.Context) error { return httpx.Success(c, http.StatusOK, map[string]string{"id": "1"}) })
 	e.GET("/fail", func(c *echo.Context) error { return errors.New("secret detail") })
 	e.GET("/panic", func(c *echo.Context) error { panic("secret detail") })
 
@@ -24,7 +26,7 @@ func TestResponseFormat(t *testing.T) {
 		wantStatus                   int
 		wantCode, wantDesc, wantData string
 	}{
-		{"success", "POST", "/api/v1/examples/new", `{"name":"First","tel":"02012345678"}`, 201, "00", "Success", `{"id":"1","name":"First","tel":"02012345678"}`},
+		{"success", "GET", "/ok", "", 200, "00", "Success", `{"id":"1"}`},
 		{"validation error", "POST", "/api/v1/examples/new", `{"tel":"02012345678"}`, 400, "01", "Field 'name' | Needs to pass 'required' validation", `{}`},
 		{"blank name", "POST", "/api/v1/examples/new", `{"name":"   ","tel":"02012345678"}`, 400, "01", "Field 'name' | Needs to pass 'notblank' validation", `{}`},
 		{"bad JSON", "POST", "/api/v1/examples/new", `{`, 400, "01", "bad request can not binding", `{}`},

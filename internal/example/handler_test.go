@@ -1,6 +1,7 @@
 package example_test
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -12,11 +13,25 @@ import (
 	"github.com/Binh-2060/echo-template-api/internal/platform/httpx"
 )
 
+// fakeStore and fakeTx let the routes run without a database.
+type fakeStore struct{}
+
+func (fakeStore) Create(_ context.Context, ex example.Example) (example.Example, error) {
+	ex.ID = "1"
+	return ex, nil
+}
+
+type fakeTx struct{}
+
+func (fakeTx) WithinTx(ctx context.Context, fn func(ctx context.Context) error) error {
+	return fn(ctx)
+}
+
 // TestExampleRoutes runs the requests against the example routes.
 func TestExampleRoutes(t *testing.T) {
 	e := echo.New()
 	e.HTTPErrorHandler = httpx.ErrorHandler
-	service := example.NewService(example.NewRepository())
+	service := example.NewService(fakeTx{}, fakeStore{})
 	example.SetExampleRoutes(e.Group("/api/v1"), example.NewHandler(service))
 
 	steps := []struct {

@@ -25,12 +25,9 @@ func (h *Handler) Create(c *echo.Context) error {
 		return httpx.NewError(http.StatusBadRequest, httpx.CodeInvalidRequest, err.Error())
 	}
 
-	ex, err := h.service.Create(c.Request().Context(), CreateInput{
-		Name: req.Name,
-		Tel:  req.Tel,
-	})
+	ex, err := h.service.Create(c.Request().Context(), req.toInput())
 	if err != nil {
-		return httpx.NewError(http.StatusInternalServerError, httpx.CodeInternal, err.Error())
+		return err // ErrorHandler sends a 500 without the database details
 	}
 	return httpx.Success(c, http.StatusCreated, toResponse(ex))
 }

@@ -16,6 +16,15 @@ type Querier interface {
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 }
 
+// Transactor runs fn in a transaction: it commits when fn returns nil and
+// rolls back when fn returns an error or panics. Services depend on it instead
+// of *DB, so they can be tested without a database.
+type Transactor interface {
+	WithinTx(ctx context.Context, fn func(ctx context.Context) error) error
+}
+
+var _ Transactor = (*DB)(nil)
+
 // txKey is the context key that holds the current transaction.
 type txKey struct{}
 

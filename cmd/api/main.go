@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
@@ -15,11 +16,9 @@ import (
 )
 
 func main() {
-	e := app.New()
-
 	cfg, err := config.Load()
 	if err != nil {
-		e.Logger.Error("failed to load config", "error", err)
+		slog.Error("failed to load config", "error", err)
 		os.Exit(1)
 	}
 
@@ -30,10 +29,12 @@ func main() {
 	// Fail fast: do not serve requests without a database.
 	pool, err := database.Connect(ctx, cfg.Database)
 	if err != nil {
-		e.Logger.Error("failed to connect to database", "error", err)
+		slog.Error("failed to connect to database", "error", err)
 		os.Exit(1)
 	}
 	defer pool.Close()
+
+	e := app.New(database.NewDB(pool))
 
 	sc := echo.StartConfig{
 		Address:         ":" + cfg.Port,
