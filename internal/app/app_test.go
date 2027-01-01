@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/labstack/echo/v5"
+	"go.uber.org/zap"
 
 	"github.com/Binh-2060/echo-template-api/internal/platform/database"
 	"github.com/Binh-2060/echo-template-api/internal/platform/httpx"
@@ -16,7 +17,7 @@ import (
 
 // TestResponseFormat checks that every kind of response has the same shape.
 func TestResponseFormat(t *testing.T) {
-	e := New(database.NewDB(nil)) // no request here reaches the database
+	e := New(database.NewDB(nil), zap.NewNop()) // no request here reaches the database
 	e.GET("/ok", func(c *echo.Context) error { return httpx.Success(c, http.StatusOK, map[string]string{"id": "1"}) })
 	e.GET("/fail", func(c *echo.Context) error { return errors.New("secret detail") })
 	e.GET("/panic", func(c *echo.Context) error { panic("secret detail") })

@@ -13,6 +13,7 @@ import (
 	"github.com/Binh-2060/echo-template-api/internal/app"
 	"github.com/Binh-2060/echo-template-api/internal/platform/config"
 	"github.com/Binh-2060/echo-template-api/internal/platform/database"
+	"github.com/Binh-2060/echo-template-api/internal/platform/logger"
 )
 
 func main() {
@@ -21,6 +22,14 @@ func main() {
 		slog.Error("failed to load config", "error", err)
 		os.Exit(1)
 	}
+
+	log, err := logger.New(cfg.Log)
+	if err != nil {
+		slog.Error("failed to create logger", "error", err)
+		os.Exit(1)
+	}
+	defer log.Sync()
+	slog.SetDefault(logger.Slog(log)) // slog and the standard log package use Zap too
 
 	// Ctrl+C or SIGTERM cancels ctx, which makes Echo shut down gracefully.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -34,7 +43,7 @@ func main() {
 	}
 	defer pool.Close()
 
-	e := app.New(database.NewDB(pool))
+	e := app.New(database.NewDB(pool), log)
 
 	sc := echo.StartConfig{
 		Address:         ":" + cfg.Port,

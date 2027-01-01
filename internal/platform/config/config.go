@@ -15,6 +15,7 @@ import (
 type Config struct {
 	Port     string
 	Database Database
+	Log      Log
 }
 
 // Load reads .env from the working directory, if there is one, and then the
@@ -32,7 +33,11 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	return Config{Port: port, Database: db}, nil
+	log, err := loadLog()
+	if err != nil {
+		return Config{}, err
+	}
+	return Config{Port: port, Database: db, Log: log}, nil
 }
 
 // envOr returns the variable, or def when it is unset or empty.
