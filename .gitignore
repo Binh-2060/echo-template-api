@@ -29,6 +29,9 @@ go.work.sum
 # env file
 .env
 
+# JWT keys
+/keys/
+
 #volumes data use in devtools
 devtools/db_data
 

@@ -14,6 +14,7 @@ import (
 	"github.com/Binh-2060/echo-template-api/internal/platform/config"
 	"github.com/Binh-2060/echo-template-api/internal/platform/database"
 	"github.com/Binh-2060/echo-template-api/internal/platform/logger"
+	"github.com/Binh-2060/echo-template-api/internal/platform/token"
 )
 
 func main() {
@@ -43,7 +44,7 @@ func main() {
 	}
 	defer pool.Close()
 
-	e := app.New(database.NewDB(pool), log)
+	e := app.New(database.NewDB(pool), token.NewManager(cfg.JWT), log)
 
 	sc := echo.StartConfig{
 		Address:         ":" + cfg.Port,

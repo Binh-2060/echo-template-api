@@ -8,12 +8,17 @@ import (
 	"github.com/Binh-2060/echo-template-api/internal/platform/httpx"
 	"github.com/Binh-2060/echo-template-api/internal/platform/httpx/middleware"
 	"github.com/Binh-2060/echo-template-api/internal/platform/logger"
+	"github.com/Binh-2060/echo-template-api/internal/platform/token"
 )
 
 // New builds the Echo instance with its middleware and routes.
-func New(db *database.DB, log *zap.Logger) *echo.Echo {
+func New(db *database.DB, tokens *token.Manager, log *zap.Logger) *echo.Echo {
 	e := echo.New()
+
+	//logging
 	e.Logger = logger.Slog(log)
+
+	//Error Handler
 	e.HTTPErrorHandler = httpx.ErrorHandler
 
 	// middlewares
@@ -23,7 +28,7 @@ func New(db *database.DB, log *zap.Logger) *echo.Echo {
 	middleware.SetSecure(e)
 
 	//routes
-	registerRoutes(e, db)
+	registerRoutes(e, db, tokens)
 
 	return e
 }

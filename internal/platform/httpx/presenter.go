@@ -11,6 +11,7 @@ import (
 const (
 	CodeSuccess        = "00"
 	CodeInvalidRequest = "01"
+	CodeUnauthorized   = "02"
 	CodeNotFound       = "04"
 	CodeInternal       = "99"
 )
@@ -86,6 +87,8 @@ func toError(err error) *Error {
 
 func codeFor(status int) string {
 	switch {
+	case status == http.StatusUnauthorized:
+		return CodeUnauthorized
 	case status == http.StatusNotFound:
 		return CodeNotFound
 	case status >= http.StatusInternalServerError:
@@ -96,9 +99,6 @@ func codeFor(status int) string {
 }
 
 func write(c *echo.Context, status int, code, desc string, data any) error {
-	if data == nil {
-		data = struct{}{}
-	}
 	return c.JSON(status, Response{
 		RespCode: code,
 		RespData: data,

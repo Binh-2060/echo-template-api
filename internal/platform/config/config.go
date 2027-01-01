@@ -16,6 +16,7 @@ type Config struct {
 	Port     string
 	Database Database
 	Log      Log
+	JWT      JWT
 }
 
 // Load reads .env from the working directory, if there is one, and then the
@@ -37,7 +38,11 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	return Config{Port: port, Database: db, Log: log}, nil
+	jwt, err := loadJWT()
+	if err != nil {
+		return Config{}, err
+	}
+	return Config{Port: port, Database: db, Log: log, JWT: jwt}, nil
 }
 
 // envOr returns the variable, or def when it is unset or empty.

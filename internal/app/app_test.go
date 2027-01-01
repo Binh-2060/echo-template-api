@@ -1,23 +1,35 @@
 package app
 
 import (
+	"crypto/rand"
+	"crypto/rsa"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/labstack/echo/v5"
 	"go.uber.org/zap"
 
+	"github.com/Binh-2060/echo-template-api/internal/platform/config"
 	"github.com/Binh-2060/echo-template-api/internal/platform/database"
 	"github.com/Binh-2060/echo-template-api/internal/platform/httpx"
+	"github.com/Binh-2060/echo-template-api/internal/platform/httpx/middleware"
+	"github.com/Binh-2060/echo-template-api/internal/platform/token"
 )
 
 // TestResponseFormat checks that every kind of response has the same shape.
 func TestResponseFormat(t *testing.T) {
-	e := New(database.NewDB(nil), zap.NewNop()) // no request here reaches the database
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tokens := token.NewManager(config.JWT{PrivateKey: key, ExpiresIn: time.Hour})
+	e := New(database.NewDB(nil), tokens, zap.NewNop()) // no request here reaches the database
+	e.GET("/private", func(c *echo.Context) error { return httpx.Success(c, http.StatusOK, nil) }, middleware.RequireAuth(tokens))
 	e.GET("/ok", func(c *echo.Context) error { return httpx.Success(c, http.StatusOK, map[string]string{"id": "1"}) })
 	e.GET("/fail", func(c *echo.Context) error { return errors.New("secret detail") })
 	e.GET("/panic", func(c *echo.Context) error { panic("secret detail") })
@@ -31,6 +43,7 @@ func TestResponseFormat(t *testing.T) {
 		{"validation error", "POST", "/api/v1/examples/new", `{"tel":"02012345678"}`, 400, "01", "Field 'name' | Needs to pass 'required' validation", `{}`},
 		{"blank name", "POST", "/api/v1/examples/new", `{"name":"   ","tel":"02012345678"}`, 400, "01", "Field 'name' | Needs to pass 'notblank' validation", `{}`},
 		{"bad JSON", "POST", "/api/v1/examples/new", `{`, 400, "01", "bad request can not binding", `{}`},
+		{"no token", "GET", "/private", "", 401, "02", "Missing bearer token", `{}`},
 		{"unknown route", "GET", "/nope", "", 404, "04", "Not Found", `{}`},
 		{"wrong method", "DELETE", "/api/v1/examples/new", "", 405, "01", "Method Not Allowed", `{}`},
 		{"unknown error", "GET", "/fail", "", 500, "99", "Internal Server Error", `{}`},

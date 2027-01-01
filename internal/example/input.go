@@ -6,3 +6,9 @@ type CreateInput struct {
 	Name string
 	Tel  string
 }
+
+// LoginInput holds the values Login needs.
+type LoginInput struct {
+	Username string
+	Password string
+}

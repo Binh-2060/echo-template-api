@@ -63,14 +63,14 @@ func TestCreateInDatabase(t *testing.T) {
 	}
 
 	errFail := errors.New("fail")
-	if _, err := example.NewService(db, failAfterCreate{repo, errFail}).Create(t.Context(), in); !errors.Is(err, errFail) {
+	if _, err := example.NewService(db, failAfterCreate{repo, errFail}, nil).Create(t.Context(), in); !errors.Is(err, errFail) {
 		t.Errorf("err = %v, want %v", err, errFail)
 	}
 	if n := count(); n != 0 {
 		t.Errorf("rows after rollback = %d, want 0", n)
 	}
 
-	ex, err := example.NewService(db, repo).Create(t.Context(), in)
+	ex, err := example.NewService(db, repo, nil).Create(t.Context(), in)
 	if err != nil {
 		t.Fatal(err)
 	}
