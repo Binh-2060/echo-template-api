@@ -15,6 +15,7 @@ import (
 type Config struct {
 	Port     string
 	Database Database
+	Redis    Redis
 	Log      Log
 	JWT      JWT
 }
@@ -30,11 +31,18 @@ func Load() (Config, error) {
 	if err := checkPort("PORT", port); err != nil {
 		return Config{}, err
 	}
+
+	log, err := loadLog()
+	if err != nil {
+		return Config{}, err
+	}
+
+	//load each database and jwt when you need
 	db, err := loadDatabase()
 	if err != nil {
 		return Config{}, err
 	}
-	log, err := loadLog()
+	redis, err := loadRedis()
 	if err != nil {
 		return Config{}, err
 	}
@@ -42,7 +50,8 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	return Config{Port: port, Database: db, Log: log, JWT: jwt}, nil
+
+	return Config{Port: port, Database: db, Redis: redis, Log: log, JWT: jwt}, nil
 }
 
 // envOr returns the variable, or def when it is unset or empty.

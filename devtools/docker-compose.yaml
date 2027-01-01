@@ -9,3 +9,21 @@ services:
       - "9000:5432"
     environment:
       POSTGRES_PASSWORD: example123
+    healthcheck:
+      # -h: during first-time setup Postgres answers on its socket only, before it is ready.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8
+    restart: always
+    command: ["redis-server", "--requirepass", "example123"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "example123", "--no-auth-warning", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

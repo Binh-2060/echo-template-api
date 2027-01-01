@@ -11,6 +11,7 @@ import (
 	"github.com/labstack/echo/v5"
 
 	"github.com/Binh-2060/echo-template-api/internal/app"
+	"github.com/Binh-2060/echo-template-api/internal/platform/cache"
 	"github.com/Binh-2060/echo-template-api/internal/platform/config"
 	"github.com/Binh-2060/echo-template-api/internal/platform/database"
 	"github.com/Binh-2060/echo-template-api/internal/platform/logger"
@@ -36,6 +37,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	//can uncomment anything when not connection or redis cached yet.
 	// Fail fast: do not serve requests without a database.
 	pool, err := database.Connect(ctx, cfg.Database)
 	if err != nil {
@@ -44,7 +46,14 @@ func main() {
 	}
 	defer pool.Close()
 
-	e := app.New(database.NewDB(pool), token.NewManager(cfg.JWT), log)
+	redisClient, err := cache.Connect(ctx, cfg.Redis)
+	if err != nil {
+		slog.Error("failed to connect to redis", "error", err)
+		os.Exit(1)
+	}
+	defer redisClient.Close()
+
+	e := app.New(database.NewDB(pool), cache.New(redisClient), token.NewManager(cfg.JWT), log)
 
 	sc := echo.StartConfig{
 		Address:         ":" + cfg.Port,

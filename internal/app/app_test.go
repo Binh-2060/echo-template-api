@@ -14,6 +14,7 @@ import (
 	"github.com/labstack/echo/v5"
 	"go.uber.org/zap"
 
+	"github.com/Binh-2060/echo-template-api/internal/platform/cache"
 	"github.com/Binh-2060/echo-template-api/internal/platform/config"
 	"github.com/Binh-2060/echo-template-api/internal/platform/database"
 	"github.com/Binh-2060/echo-template-api/internal/platform/httpx"
@@ -28,7 +29,7 @@ func TestResponseFormat(t *testing.T) {
 		t.Fatal(err)
 	}
 	tokens := token.NewManager(config.JWT{PrivateKey: key, ExpiresIn: time.Hour})
-	e := New(database.NewDB(nil), tokens, zap.NewNop()) // no request here reaches the database
+	e := New(database.NewDB(nil), cache.New(nil), tokens, zap.NewNop()) // no request here reaches the database or Redis
 	e.GET("/private", func(c *echo.Context) error { return httpx.Success(c, http.StatusOK, nil) }, middleware.RequireAuth(tokens))
 	e.GET("/ok", func(c *echo.Context) error { return httpx.Success(c, http.StatusOK, map[string]string{"id": "1"}) })
 	e.GET("/fail", func(c *echo.Context) error { return errors.New("secret detail") })
