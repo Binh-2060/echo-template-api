@@ -20,6 +20,7 @@ func New(db *database.DB, log *zap.Logger) *echo.Echo {
 	middleware.SetRequestId(e)
 	middleware.SetRequestLogger(e, log)
 	middleware.SetRecover(e)
+	middleware.SetSecure(e)
 
 	//routes
 	registerRoutes(e, db)
