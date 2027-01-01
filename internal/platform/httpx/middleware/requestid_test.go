@@ -28,6 +28,7 @@ func TestRequestIDInServiceLog(t *testing.T) {
 			service := func(ctx context.Context) { // only gets a context, like a real service
 				slogger.DebugContext(ctx, "from service")
 				slogger.With("feature", "example").DebugContext(ctx, "from service with attrs")
+				logger.WithContext(ctx, log).Debug("from service with zap")
 			}
 
 			e := echo.New()
@@ -48,8 +49,8 @@ func TestRequestIDInServiceLog(t *testing.T) {
 			if want == "" || (tt.sent != "" && want != tt.sent) {
 				t.Fatalf("response request ID = %q, sent %q", want, tt.sent)
 			}
-			if logs.Len() != 3 {
-				t.Fatalf("got %d log entries, want 3", logs.Len())
+			if logs.Len() != 4 {
+				t.Fatalf("got %d log entries, want 4", logs.Len())
 			}
 			for _, entry := range logs.All() {
 				if got := entry.ContextMap()["request_id"]; got != want {
@@ -63,7 +64,10 @@ func TestRequestIDInServiceLog(t *testing.T) {
 func TestNoRequestIDOutsideRequest(t *testing.T) {
 	core, logs := observer.New(zapcore.DebugLevel)
 	logger.Slog(zap.New(core)).InfoContext(context.Background(), "startup")
-	if _, ok := logs.All()[0].ContextMap()["request_id"]; ok {
-		t.Error("request_id logged outside a request")
+	logger.WithContext(context.Background(), zap.New(core)).Info("startup with zap")
+	for _, entry := range logs.All() {
+		if _, ok := entry.ContextMap()["request_id"]; ok {
+			t.Errorf("%s: request_id logged outside a request", entry.Message)
+		}
 	}
 }

@@ -31,7 +31,7 @@ func New(db *database.DB, appCache *cache.Cache, tokens *token.Manager, log *zap
 	middleware.SetGzip(e)
 
 	//routes
-	registerRoutes(e, db, appCache, tokens)
+	registerRoutes(e, db, appCache, tokens, log)
 
 	return e
 }

@@ -1,25 +1,26 @@
 # R02: Logging
 
-Write logs as JSON, with Zap first and `slog` second, at the right level, and never with sensitive data.
+Write logs as JSON, with Zap first and `slog` second, at the right level, and never
+with sensitive data.
 
 ## Which logger
 
 1. **Zap is the first option.** Pass the `*zap.Logger` from `main.go` through the constructor, like
    any other dependency. Do not create another logger, and do not use `zap.L()` or `zap.S()`: they
    are not set up here and write nothing.
-2. **`slog` is the second option.** Use it where no Zap logger is passed in, or where the line needs
-   the `request_id`. It writes through Zap, so the output is the same JSON.
+2. **`slog` is the second option.** Use it only where no Zap logger is passed in, such as startup
+   code. It writes through Zap, so the output is the same JSON.
+
+When there is a `ctx`, always use it, so the line gets its `request_id`:
 
 ```go
 // First option: Zap, with typed fields
-s.log.Warn("payment provider is slow, retrying", zap.String("order_id", order.ID), zap.Int("attempt", attempt))
+logger.WithContext(ctx, s.log).Warn("payment provider is slow, retrying",
+	zap.String("order_id", order.ID), zap.Int("attempt", attempt))
 
-// Second option: slog, which adds the request_id found in ctx
+// Second option: slog
 slog.WarnContext(ctx, "payment provider is slow, retrying", "order_id", order.ID, "attempt", attempt)
 ```
-
-Zap does not read `ctx`, so its lines have no `request_id` unless you add that field yourself. With
-`slog`, always use the `Context` functions when there is a `ctx`.
 
 Do not use:
 

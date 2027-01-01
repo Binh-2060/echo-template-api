@@ -5,6 +5,8 @@ import (
 	"errors"
 	"testing"
 
+	"go.uber.org/zap"
+
 	"github.com/Binh-2060/echo-template-api/internal/example"
 	"github.com/Binh-2060/echo-template-api/internal/platform/database"
 	"github.com/Binh-2060/echo-template-api/internal/platform/database/dbtest"
@@ -52,7 +54,7 @@ func TestCreateInDatabase(t *testing.T) {
 	t.Run("rolls back on error", func(t *testing.T) {
 		// Arrange
 		errFail := errors.New("fail")
-		svc := example.NewService(db, failAfterCreate{repo, errFail}, nil)
+		svc := example.NewService(db, failAfterCreate{repo, errFail}, nil, zap.NewNop())
 		in := example.CreateInput{Name: "Rollback", Tel: "2012345678"}
 
 		// Act
@@ -69,7 +71,7 @@ func TestCreateInDatabase(t *testing.T) {
 
 	t.Run("commits on success", func(t *testing.T) {
 		// Arrange
-		svc := example.NewService(db, repo, nil)
+		svc := example.NewService(db, repo, nil, zap.NewNop())
 		in := example.CreateInput{Name: "Commit", Tel: "2012345678"}
 
 		// Act

@@ -5,7 +5,10 @@ import (
 	"errors"
 	"time"
 
+	"go.uber.org/zap"
+
 	"github.com/Binh-2060/echo-template-api/internal/platform/database"
+	"github.com/Binh-2060/echo-template-api/internal/platform/logger"
 	"github.com/Binh-2060/echo-template-api/internal/platform/token"
 )
 
@@ -32,10 +35,11 @@ type Service struct {
 	tx     database.Transactor
 	store  Store
 	tokens *token.Manager
+	log    *zap.Logger
 }
 
-func NewService(tx database.Transactor, store Store, tokens *token.Manager) *Service {
-	return &Service{tx: tx, store: store, tokens: tokens}
+func NewService(tx database.Transactor, store Store, tokens *token.Manager, log *zap.Logger) *Service {
+	return &Service{tx: tx, store: store, tokens: tokens, log: log}
 }
 
 // Create builds the domain model and stores it in one transaction.
@@ -56,6 +60,9 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (Example, error) {
 	if err != nil {
 		return Example{}, err
 	}
+
+	// Log the ID only: the name and phone number are personal data.
+	logger.WithContext(ctx, s.log).Debug("example created", zap.String("example_id", created.ID))
 	return created, nil
 }
 

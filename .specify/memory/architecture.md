@@ -153,8 +153,11 @@ The cache is optional at runtime; PostgreSQL is the source of truth. No feature 
 - One JSON line per request, `receive_requested`, with status, latency, client and bodies.
 - Passwords, tokens, phone numbers and similar fields are hidden. Add new names to `isSensitive`
   in `request_logger.go`.
-- Elsewhere use `slog.InfoContext(ctx, ...)` and similar with the request's `ctx`, which adds
-  `request_id`.
+- Services receive the `*zap.Logger` through their constructor and log with
+  `logger.WithContext(ctx, s.log)`, which adds `request_id`. Where no Zap logger is passed in, use
+  `slog`.
+- The level is fixed to `info` in `config/log.go`, on purpose; there is no setting for it. See
+  `.ai/rules/R02-logging.md`.
 
 ## Startup and shutdown
 
@@ -181,7 +184,6 @@ SIGINT or SIGTERM stops new requests, gives running ones 5 seconds, then closes 
   `POST /api/v1/examples/new` fails with a 500 on a new database.
 - **Request log:** when the client accepts gzip, the response body is logged as
   `[omitted: not JSON]`, because the log sees it after compression.
-- **Log level:** fixed to `info`; `LOG_LEVEL` is not read.
 - **Health check:** `/health` does not check PostgreSQL or Redis.
 - **Demo login:** hardcoded in `example/service.go`, with its routes commented out. Never enable it
   in production.

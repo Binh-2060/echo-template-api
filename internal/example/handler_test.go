@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/labstack/echo/v5"
+	"go.uber.org/zap"
 
 	"github.com/Binh-2060/echo-template-api/internal/example"
 	"github.com/Binh-2060/echo-template-api/internal/platform/config"
@@ -43,7 +44,7 @@ func TestExampleRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	tokens := token.NewManager(config.JWT{PrivateKey: key, ExpiresIn: time.Hour})
-	service := example.NewService(fakeTx{}, fakeStore{}, tokens)
+	service := example.NewService(fakeTx{}, fakeStore{}, tokens, zap.NewNop())
 
 	// Sign in first, so /me is tested with the token that login returns.
 	signed, _, err := service.Login(t.Context(), example.LoginInput{Username: "demo", Password: "demo1234"})
