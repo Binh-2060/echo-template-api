@@ -41,7 +41,9 @@ func New(cfg config.Log) (*zap.Logger, error) {
 
 // Slog returns a slog.Logger that writes through log. Echo and the standard
 // library log with slog, so this keeps all output in one format.
+// Lines logged with a request's context, as in slog.DebugContext(ctx, ...),
+// also get its request_id.
 func Slog(log *zap.Logger) *slog.Logger {
 	const never = slog.Level(100) // above every real level: no stack traces
-	return slog.New(zapslog.NewHandler(log.Core(), zapslog.AddStacktraceAt(never)))
+	return slog.New(contextHandler{zapslog.NewHandler(log.Core(), zapslog.AddStacktraceAt(never))})
 }
