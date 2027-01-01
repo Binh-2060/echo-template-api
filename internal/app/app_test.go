@@ -41,14 +41,14 @@ func TestResponseFormat(t *testing.T) {
 		wantCode, wantDesc, wantData string
 	}{
 		{"success", "GET", "/ok", "", 200, "00", "Success", `{"id":"1"}`},
-		{"validation error", "POST", "/api/v1/examples/new", `{"tel":"02012345678"}`, 400, "01", "Field 'name' | Needs to pass 'required' validation", `{}`},
-		{"blank name", "POST", "/api/v1/examples/new", `{"name":"   ","tel":"02012345678"}`, 400, "01", "Field 'name' | Needs to pass 'notblank' validation", `{}`},
-		{"bad JSON", "POST", "/api/v1/examples/new", `{`, 400, "01", "bad request can not binding", `{}`},
-		{"no token", "GET", "/private", "", 401, "02", "Missing bearer token", `{}`},
-		{"unknown route", "GET", "/nope", "", 404, "04", "Not Found", `{}`},
-		{"wrong method", "DELETE", "/api/v1/examples/new", "", 405, "01", "Method Not Allowed", `{}`},
-		{"unknown error", "GET", "/fail", "", 500, "99", "Internal Server Error", `{}`},
-		{"panic", "GET", "/panic", "", 500, "99", "Internal Server Error", `{}`},
+		{"validation error", "POST", "/api/v1/examples/new", `{"tel":"02012345678"}`, 400, "01", "Field 'name' | Needs to pass 'required' validation", `null`},
+		{"blank name", "POST", "/api/v1/examples/new", `{"name":"   ","tel":"02012345678"}`, 400, "01", "Field 'name' | Needs to pass 'notblank' validation", `null`},
+		{"bad JSON", "POST", "/api/v1/examples/new", `{`, 400, "01", "bad request can not binding", `null`},
+		{"no token", "GET", "/private", "", 401, "02", "Missing bearer token", `null`},
+		{"unknown route", "GET", "/nope", "", 404, "04", "Not Found", `null`},
+		{"wrong method", "DELETE", "/api/v1/examples/new", "", 405, "01", "Method Not Allowed", `null`},
+		{"unknown error", "GET", "/fail", "", 500, "99", "Internal Server Error", `null`},
+		{"panic", "GET", "/panic", "", 500, "99", "Internal Server Error", `null`},
 	}
 
 	for _, tt := range tests {
@@ -58,13 +58,15 @@ func TestResponseFormat(t *testing.T) {
 			rec := httptest.NewRecorder()
 			e.ServeHTTP(rec, req)
 
-			var data json.RawMessage
-			res := httpx.Response{RespData: &data}
+			var res struct {
+				httpx.Response
+				RespData json.RawMessage `json:"respData"` // raw, to tell null from a missing field
+			}
 			if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
 				t.Fatalf("body %q: %v", rec.Body, err)
 			}
 			if rec.Code != tt.wantStatus || res.RespCode != tt.wantCode ||
-				res.RespDesc != tt.wantDesc || string(data) != tt.wantData {
+				res.RespDesc != tt.wantDesc || string(res.RespData) != tt.wantData {
 				t.Errorf("got %d %s", rec.Code, rec.Body)
 			}
 			if res.RespID == "" || res.RespID != rec.Header().Get(echo.HeaderXRequestID) {

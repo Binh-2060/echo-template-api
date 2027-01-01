@@ -50,7 +50,13 @@ func TestExampleRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	example.SetExampleRoutes(e.Group("/api/v1"), example.NewHandler(service), middleware.RequireAuth(tokens))
+	h := example.NewHandler(service)
+	requireAuth := middleware.RequireAuth(tokens)
+	v1 := e.Group("/api/v1")
+	example.SetExampleRoutes(v1, h, requireAuth)
+	// The API does not serve these two, because their user is hardcoded. Mount them here to test them.
+	v1.POST("/examples/login", h.Login)
+	v1.GET("/examples/me", h.Me, requireAuth)
 
 	steps := []struct {
 		name, method, path, body string

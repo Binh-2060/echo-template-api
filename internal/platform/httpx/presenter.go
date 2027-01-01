@@ -17,6 +17,7 @@ const (
 )
 
 // Response is the JSON body of every API response, success or error.
+// RespData is null in every error, so clients can check for it.
 type Response struct {
 	RespCode string `json:"respCode"`
 	RespData any    `json:"respData"`
@@ -24,7 +25,7 @@ type Response struct {
 	RespID   string `json:"respId"`
 }
 
-// Success writes data in the standard format. Nil data is sent as {}.
+// Success writes data in the standard format. Nil data is sent as null.
 func Success(c *echo.Context, status int, data any) error {
 	return write(c, status, CodeSuccess, "Success", data)
 }
