@@ -27,6 +27,8 @@ func New(db *database.DB, appCache *cache.Cache, tokens *token.Manager, log *zap
 	middleware.SetRequestLogger(e, log)
 	middleware.SetRecover(e)
 	middleware.SetSecure(e)
+	//can remove it
+	middleware.SetGzip(e)
 
 	//routes
 	registerRoutes(e, db, appCache, tokens)
