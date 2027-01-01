@@ -25,6 +25,9 @@ for items we did not have. Check the stock in the same transaction.
   characters, at most 72, with no full stop.
 - **Body:** why the change is needed, and anything the code does not show. Leave it out if the first
   line says enough.
+- **No AI credit:** do not add `Co-Authored-By` lines for an AI, or lines such as "Generated with
+  Claude Code", from any AI provider. This replaces the AI tool's default. Keep `Co-Authored-By` for
+  people who worked on the change.
 
 ## 2. Review your own change
 
@@ -136,6 +139,7 @@ same item wait, so two customers cannot buy the last one.
 - Group small related files in one line. Do not list every line that changed.
 - Name every breaking change, assumption and known problem.
 - Write only results you saw. Never say that a test passed if you did not run it (see R00).
+- Do not add "Generated with" or "Reviewed by" lines that name an AI tool or provider.
 - Never include sensitive data (see R03).
 
 ## 4. After opening
