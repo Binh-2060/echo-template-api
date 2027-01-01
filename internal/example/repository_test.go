@@ -3,13 +3,11 @@ package example_test
 import (
 	"context"
 	"errors"
-	"os"
 	"testing"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/Binh-2060/echo-template-api/internal/example"
 	"github.com/Binh-2060/echo-template-api/internal/platform/database"
+	"github.com/Binh-2060/echo-template-api/internal/platform/database/dbtest"
 )
 
 // failAfterCreate inserts the example, then fails, so the insert must be rolled back.
@@ -25,22 +23,11 @@ func (f failAfterCreate) Create(ctx context.Context, ex example.Example) (exampl
 	return example.Example{}, f.err
 }
 
-// TestCreateInDatabase needs a real PostgreSQL. It only creates a temporary table.
+// TestCreateInDatabase starts PostgreSQL in a container, so it needs Docker.
+// Run it with INTEGRATION_TEST=true.
 func TestCreateInDatabase(t *testing.T) {
-	url := os.Getenv("TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
-	cfg, err := pgxpool.ParseConfig(url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	cfg.MaxConns = 1 // a temporary table exists on one connection only
-	pool, err := pgxpool.NewWithConfig(t.Context(), cfg)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer pool.Close()
+	// Arrange: one database and temporary table shared by all cases.
+	pool := dbtest.NewPool(t)
 
 	// Same columns as the real examples table.
 	if _, err := pool.Exec(t.Context(), `CREATE TEMP TABLE examples (
@@ -53,8 +40,7 @@ func TestCreateInDatabase(t *testing.T) {
 
 	db := database.NewDB(pool)
 	repo := example.NewRepository(db)
-	in := example.CreateInput{Name: "First", Tel: "2012345678"}
-	count := func() (n int) {
+	count := func(t *testing.T, in example.CreateInput) (n int) {
 		t.Helper()
 		if err := pool.QueryRow(t.Context(), "SELECT count(*) FROM examples WHERE name = $1 AND tel = $2", in.Name, in.Tel).Scan(&n); err != nil {
 			t.Fatal(err)
@@ -62,22 +48,42 @@ func TestCreateInDatabase(t *testing.T) {
 		return n
 	}
 
-	errFail := errors.New("fail")
-	if _, err := example.NewService(db, failAfterCreate{repo, errFail}, nil).Create(t.Context(), in); !errors.Is(err, errFail) {
-		t.Errorf("err = %v, want %v", err, errFail)
-	}
-	if n := count(); n != 0 {
-		t.Errorf("rows after rollback = %d, want 0", n)
-	}
+	// Each case uses its own name, because count only sees rows that match the input.
+	t.Run("rolls back on error", func(t *testing.T) {
+		// Arrange
+		errFail := errors.New("fail")
+		svc := example.NewService(db, failAfterCreate{repo, errFail}, nil)
+		in := example.CreateInput{Name: "Rollback", Tel: "2012345678"}
 
-	ex, err := example.NewService(db, repo, nil).Create(t.Context(), in)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if ex.ID == "" || ex.Name != in.Name || ex.Tel != in.Tel {
-		t.Errorf("created = %+v", ex)
-	}
-	if n := count(); n != 1 {
-		t.Errorf("rows after commit = %d, want 1", n)
-	}
+		// Act
+		_, err := svc.Create(t.Context(), in)
+
+		// Assert
+		if !errors.Is(err, errFail) {
+			t.Errorf("err = %v, want %v", err, errFail)
+		}
+		if n := count(t, in); n != 0 {
+			t.Errorf("rows after rollback = %d, want 0", n)
+		}
+	})
+
+	t.Run("commits on success", func(t *testing.T) {
+		// Arrange
+		svc := example.NewService(db, repo, nil)
+		in := example.CreateInput{Name: "Commit", Tel: "2012345678"}
+
+		// Act
+		ex, err := svc.Create(t.Context(), in)
+
+		// Assert
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ex.ID == "" || ex.Name != in.Name || ex.Tel != in.Tel {
+			t.Errorf("created = %+v", ex)
+		}
+		if n := count(t, in); n != 1 {
+			t.Errorf("rows after commit = %d, want 1", n)
+		}
+	})
 }

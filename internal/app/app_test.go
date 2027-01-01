@@ -24,6 +24,7 @@ import (
 
 // TestResponseFormat checks that every kind of response has the same shape.
 func TestResponseFormat(t *testing.T) {
+	// Arrange: one app shared by all cases.
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
 		t.Fatal(err)
@@ -53,11 +54,15 @@ func TestResponseFormat(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
 			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
 			req.Header.Set("Content-Type", "application/json")
 			rec := httptest.NewRecorder()
+
+			// Act
 			e.ServeHTTP(rec, req)
 
+			// Assert
 			var res struct {
 				httpx.Response
 				RespData json.RawMessage `json:"respData"` // raw, to tell null from a missing field
@@ -76,8 +81,14 @@ func TestResponseFormat(t *testing.T) {
 	}
 
 	t.Run("HEAD error has no body", func(t *testing.T) {
+		// Arrange
+		req := httptest.NewRequest(http.MethodHead, "/nope", nil)
 		rec := httptest.NewRecorder()
-		e.ServeHTTP(rec, httptest.NewRequest(http.MethodHead, "/nope", nil))
+
+		// Act
+		e.ServeHTTP(rec, req)
+
+		// Assert
 		if rec.Code != 404 || rec.Body.Len() != 0 {
 			t.Errorf("got %d %q", rec.Code, rec.Body)
 		}

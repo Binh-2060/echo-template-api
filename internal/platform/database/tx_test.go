@@ -3,13 +3,13 @@ package database
 import (
 	"context"
 	"errors"
-	"os"
 	"slices"
 	"testing"
 
 	sq "github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/Binh-2060/echo-template-api/internal/platform/database/dbtest"
 )
 
 func TestBuildError(t *testing.T) {
@@ -27,22 +27,10 @@ func TestBuildError(t *testing.T) {
 	}
 }
 
-// TestWithinTx needs a real PostgreSQL. It only creates a temporary table.
+// TestWithinTx starts PostgreSQL in a container, so it needs Docker.
+// Run it with INTEGRATION_TEST=true.
 func TestWithinTx(t *testing.T) {
-	url := os.Getenv("TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
-	cfg, err := pgxpool.ParseConfig(url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	cfg.MaxConns = 1 // a temporary table exists on one connection only
-	pool, err := pgxpool.NewWithConfig(t.Context(), cfg)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer pool.Close()
+	pool := dbtest.NewPool(t)
 	if _, err := pool.Exec(t.Context(), `CREATE TEMP TABLE items (title text)`); err != nil {
 		t.Fatal(err)
 	}
