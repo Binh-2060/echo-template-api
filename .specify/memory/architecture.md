@@ -37,6 +37,7 @@ internal/
     logger/           Zap logger and its slog bridge
     token/            creates and verifies JWTs
 devtools/             PostgreSQL and Redis for local development
+specs/                one folder per large change: spec, plan and tasks (see WK03)
 ```
 
 ## Dependency rules

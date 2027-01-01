@@ -10,7 +10,7 @@ linked file before you work on its subject.
 
 | # | Principle | What must be true | Details |
 | --- | --- | --- | --- |
-| 1 | **Do not guess** | Ask the maintainer when the goal, a business rule, an API contract or a security decision is not clear. Never invent requirements, and never say that something works without testing it. | [R00](../../.ai/rules/R00-not-guessing.md) |
+| 1 | **Do not guess** | Ask the maintainer when the goal, a business rule, an API contract or a security decision is not clear. Never invent requirements, and never say that something works without testing it. | [R00](../../.ai/rules/R00-not-guessing.md), [WK03](../../.ai/workings/WK03-write-spec-driven-development.md) |
 | 2 | **Work on a branch** | Never change `main` or `develop` directly, and never force push to any branch. One branch does one job and is merged with a pull request. | [R01](../../.ai/rules/R01-branch-develop.md) |
 | 3 | **Keep sensitive data out** | Passwords, tokens, keys and real customer data never go into git, logs, error messages or pull requests. Secrets come from the environment, through `internal/platform/config`. AI agents never open or print `.env` or `keys/`. | [R03](../../.ai/rules/R03-store-sensitive-data.md), [R02](../../.ai/rules/R02-logging.md) |
 | 4 | **Log with a purpose** | Write JSON logs with Zap first and `slog` second, at the right level. Return an error or log it, not both. | [R02](../../.ai/rules/R02-logging.md) |
@@ -26,7 +26,7 @@ linked file before you work on its subject.
 | ------------ | ---------------------------------------------------------------------- | ---------------------- |
 | 1. Clarify   | Agree on the goal and how to check that it is done                     | R00                    |
 | 2. Branch    | Create a branch from `develop`, or `main` if `develop` does not exist  | R01                    |
-| 3. Plan      | For a large change, check the plan against the principles above        | This file              |
+| 3. Plan      | For a large change, write a spec, a plan and tasks, and check the plan against the principles above | WK03, this file |
 | 4. Build     | Write the code and its tests together                                  | R02–R05, WK02          |
 | 5. Check     | Run the tests and review the whole change                              | WK01, WK02             |
 | 6. Deliver   | Commit, push and open a pull request. The maintainer decides the merge | WK01                   |
@@ -64,4 +64,4 @@ principle is not a reason to break it again.
    - **Minor:** a principle or section is added
    - **Patch:** clearer wording, same meaning
 
-**Version:** 1.0.0 | **Last changed:** 2027-01-02
+**Version:** 1.1.0 | **Last changed:** 2027-01-02
