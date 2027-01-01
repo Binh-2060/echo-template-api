@@ -9,6 +9,14 @@ make setup   # creates .env and the JWT key if missing, starts PostgreSQL and Re
 make run     # http://localhost:8080/health
 ```
 
+## Add a feature
+
+```sh
+scripts/new_feature.sh order   # creates internal/order with empty dto.go, handler.go, ...
+```
+
+Write the code as in `internal/example`, then add the feature to `internal/app/router.go`.
+
 ## Cache
 
 Redis is already connected. Pass `appCache` to your service in `internal/app/router.go`, then:

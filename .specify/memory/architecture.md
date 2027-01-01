@@ -37,6 +37,7 @@ internal/
     logger/           Zap logger and its slog bridge
     token/            creates and verifies JWTs
 devtools/             PostgreSQL and Redis for local development
+scripts/              developer scripts, such as new_feature.sh
 specs/                one folder per large change: spec, plan and tasks (see WK03)
 ```
 
@@ -76,8 +77,10 @@ and a fake `database.Transactor`.
 
 ### Adding a feature
 
-1. Copy `internal/example` to `internal/<feature>` and remove the demo login code.
-2. Write the model, `Store`, service, repository, handler and routes.
+1. Run `scripts/new_feature.sh <name>`, such as `order_item`. It creates `internal/<feature>` with the
+   files of `internal/example`, each with only its package line.
+2. Write the model, `Store`, service, repository, handler and routes, as `internal/example` does.
+   Do not copy its demo login code.
 3. Wire it in `registerRoutes`: repository -> service -> handler -> routes.
 4. Add tests for the service, handler and repository.
 
