@@ -36,6 +36,7 @@ internal/
       middleware/     auth, request log, request ID, recover, ...
     logger/           Zap logger and its slog bridge
     token/            creates and verifies JWTs
+deploy/               Dockerfile that builds the API image
 devtools/             PostgreSQL and Redis for local development
 scripts/              developer scripts, such as new_feature.sh
 specs/                one folder per large change: spec, plan and tasks (see WK03)
@@ -191,5 +192,4 @@ SIGINT or SIGTERM stops new requests, gives running ones 5 seconds, then closes 
 - **Health check:** `/health` does not check PostgreSQL or Redis.
 - **Demo login:** hardcoded in `example/service.go`, with its routes commented out. Never enable it
   in production.
-- **Empty placeholders:** `cmd/worker`, `cmd/gorm`, `deploy/Dockerfile`,
-  `deploy/docker-compose.yaml`.
+- **Empty placeholders:** `cmd/worker`, `cmd/gorm`, `deploy/docker-compose.yaml`.
